@@ -1,0 +1,107 @@
+name: CI
+# develop 대상 PR · push 검증 (코드 컨벤션 + 빌드/테스트)
+# 개인 fork(euneuneun/KimleewonTech_2) 전용: 다른 저장소(팀 repo 등)에 들어가도 실행되지 않도록 job 마다 가드를 둠
+on:
+  pull_request:
+    branches: [ develop ]
+  push:
+    branches: [ develop ]
+
+# 새 커밋이 오면 이전 실행 취소
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Naver Java 코딩 컨벤션 검사 (https://github.com/naver/hackday-conventions-java)
+  # 규칙: config/checkstyle/naver-checkstyle-rules.xml (severity=error, maxWarnings=0)
+  # 위반이 하나라도 있으면 실패 → 브랜치 보호 규칙에서 필수 체크로 지정하면 머지가 막힘
+  checkstyle:
+    name: Code Convention (Naver Checkstyle)
+    if: github.repository == 'euneuneun/KimleewonTech_2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'corretto'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      # src/main + src/test 모두 검사. 위반 내역은 로그에 [ant:checkstyle] [ERROR] 로 출력됨
+      - name: Run Checkstyle
+        run: ./gradlew checkstyleMain checkstyleTest --no-daemon
+
+      - name: Upload Checkstyle report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: checkstyle-report
+          path: build/reports/checkstyle/
+          retention-days: 7
+
+  # 빌드 + 테스트 (코드 컨벤션과 별도로 병렬 실행)
+  test:
+    name: Build and Test
+    if: github.repository == 'euneuneun/KimleewonTech_2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    # 테스트용 MySQL (운영 RDS와 같은 8.4)
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: test
+          MYSQL_DATABASE: kiwt
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -ptest"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    # 테스트가 쓰는 설정 (CI 전용 값, 운영 값 아님. deploy.yml 과 동일)
+    env:
+      SPRING_DATASOURCE_URL: jdbc:mysql://localhost:3306/kiwt
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: test
+      SPRING_JPA_HIBERNATE_DDLAUTO: create-drop
+      JWT_SECRET: a2ltbGVld29udGVjaC10ZXN0LWp3dC1zZWNyZXQta2V5LTAxMjM0NTY3ODk=
+      JWT_ACCESSEXPIRATION: '3600000'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'corretto'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      # checkstyle 은 위 job 에서 검사하므로 여기선 제외
+      - name: Build and test
+        run: ./gradlew build -x checkstyleMain -x checkstyleTest --no-daemon
+
+      - name: Upload test report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: build/reports/tests/
+          retention-days: 7

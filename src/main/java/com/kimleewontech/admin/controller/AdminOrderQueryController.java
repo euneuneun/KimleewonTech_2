@@ -26,8 +26,9 @@ public class AdminOrderQueryController {
 
 	// 관리자 주문 목록: 주문번호/회원 이메일 검색, 상태 필터, 페이징
 	@GetMapping
-	public ResponseEntity<ApiResponse<PageResponse<AdminOrderFindResponse>>> findOrders(@Valid @ModelAttribute
-	AdminOrderSearchRequest request) {
+	public ResponseEntity<ApiResponse<PageResponse<AdminOrderFindResponse>>> findOrders(
+		@Valid @ModelAttribute AdminOrderSearchRequest request
+	) {
 		PageResponse<AdminOrderFindResponse> response = adminOrderService.findOrders(request.getKeyword(),
 			request.getStatus(), request.toPageable());
 		return ResponseEntity.status(HttpStatus.OK).body(ApiResponse.ok(response, HttpStatus.OK));

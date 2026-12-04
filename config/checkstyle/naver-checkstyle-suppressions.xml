@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<!DOCTYPE suppressions PUBLIC
+"-//Puppy Crawl//DTD Suppressions 1.1//EN"
+"http://www.puppycrawl.com/dtds/suppressions_1_1.dtd">
+
+<suppressions>
+	<!-- 테스트 메서드명은 한글/언더스코어 허용 (예: 주문_취소_성공, DASHBOARD_PERIOD_INVALID)
+	     [method-lower-camelcase][list-uppercase-abbr] 만 src/test 에서 제외하고, 나머지 규칙은 그대로 적용 -->
+	<suppress checks="MethodName|AbbreviationAsWordInName" files="[\\/]src[\\/]test[\\/]"/>
+</suppressions>

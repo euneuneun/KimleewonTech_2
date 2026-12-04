@@ -17,9 +17,9 @@ import org.springframework.data.domain.Pageable;
 
 import com.kimleewontech.common.exception.BusinessException;
 import com.kimleewontech.common.exception.ErrorCode;
+import com.kimleewontech.common.response.PageResponse;
 import com.kimleewontech.common.security.auth.AuthMember;
 import com.kimleewontech.order.dto.request.OrderSearchRequest;
-import com.kimleewontech.common.response.PageResponse;
 import com.kimleewontech.order.dto.response.OrderSummaryResponse;
 import com.kimleewontech.order.enums.OrderPeriod;
 import com.kimleewontech.order.repository.OrderItemRepository;
@@ -76,7 +76,8 @@ class OrderServiceFindOrderListTest {
 			.willReturn(Page.empty());
 		given(orderItemRepository.findAllByOrder_IdInOrderByProduct_IdAsc(any())).willReturn(List.of());
 
-		PageResponse<OrderSummaryResponse> response = orderService.findOrderList(request(null, today.minusYears(5), today), member);
+		PageResponse<OrderSummaryResponse> response =
+			orderService.findOrderList(request(null, today.minusYears(5), today), member);
 
 		assertThat(response.getContent()).isEmpty();
 		assertThat(response.getCurrentPage()).isEqualTo(1);

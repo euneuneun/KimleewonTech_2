@@ -35,20 +35,24 @@ public class GlobalExceptionHandler {
 		MissingServletRequestParameterException.class,
 		HttpMediaTypeNotSupportedException.class
 	})
-	public ResponseEntity<ApiResponse<Void>> handleHttpFormatException(HttpServletRequest request, Exception e) {
-		printWarnLog(request, e.getMessage());
+	public ResponseEntity<ApiResponse<Void>> handleHttpFormatException(
+		HttpServletRequest request,
+		Exception exception
+	) {
+		printWarnLog(request, exception.getMessage());
 		return buildResponseEntity(ErrorCode.REQUEST_FORMAT_INVALID);
 	}
 
 	// Bean Validation 예외 처리
 	@ExceptionHandler(MethodArgumentNotValidException.class)
 	public ResponseEntity<ApiResponse<Void>> handleValidationException(HttpServletRequest request,
-		MethodArgumentNotValidException e) {
-		List<ValidationErrorResponse> validationErrors = e.getBindingResult().getFieldErrors().stream().map(error ->
-			new ValidationErrorResponse(
+		MethodArgumentNotValidException exception) {
+		List<ValidationErrorResponse> validationErrors = exception.getBindingResult().getFieldErrors().stream()
+			.map(error -> new ValidationErrorResponse(
 				error.getField(),
 				error.getDefaultMessage()
-			)).toList();
+			))
+			.toList();
 		return handleValidationErrors(request, validationErrors);
 	}
 
@@ -56,9 +60,9 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(HandlerMethodValidationException.class)
 	public ResponseEntity<ApiResponse<Void>> handleHandlerMethodValidationException(
 		HttpServletRequest request,
-		HandlerMethodValidationException e
+		HandlerMethodValidationException exception
 	) {
-		List<ValidationErrorResponse> validationErrors = e.getParameterValidationResults().stream()
+		List<ValidationErrorResponse> validationErrors = exception.getParameterValidationResults().stream()
 			.flatMap(result -> result.getResolvableErrors().stream()
 				.map(error -> new ValidationErrorResponse(
 					result.getMethodParameter().getParameterName(),
@@ -72,17 +76,17 @@ public class GlobalExceptionHandler {
 	// 잘못된 URL 요청을 처리
 	@ExceptionHandler(NoResourceFoundException.class)
 	public ResponseEntity<ApiResponse<Void>> handleNoResourceFoundException(HttpServletRequest request,
-		NoResourceFoundException e) {
-		printWarnLog(request, e.getMessage());
+		NoResourceFoundException exception) {
+		printWarnLog(request, exception.getMessage());
 		return buildResponseEntity(ErrorCode.REQUEST_URL_INVALID);
 	}
 
 	// 요청 파라미터 제약 조건 위반 처리
 	@ExceptionHandler(ConstraintViolationException.class)
 	public ResponseEntity<ApiResponse<Void>> handleConstraintViolationException(HttpServletRequest request,
-		ConstraintViolationException e) {
+		ConstraintViolationException exception) {
 
-		List<ValidationErrorResponse> validationErrors = e.getConstraintViolations()
+		List<ValidationErrorResponse> validationErrors = exception.getConstraintViolations()
 			.stream()
 			.map(violation -> new ValidationErrorResponse(
 				violation.getPropertyPath().toString(),
@@ -97,19 +101,19 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(BusinessException.class)
 	public ResponseEntity<ApiResponse<Void>> handleBusinessException(
 		HttpServletRequest request,
-		BusinessException e
+		BusinessException exception
 	) {
-		printWarnLog(request, e.getMessage());
-		return buildResponseEntity(e.getErrorCode());
+		printWarnLog(request, exception.getMessage());
+		return buildResponseEntity(exception.getErrorCode());
 	}
 
 	// DB 무결성 위반 예외 처리
 	@ExceptionHandler(DataIntegrityViolationException.class)
 	public ResponseEntity<ApiResponse<Void>> handleDataIntegrityViolationException(
 		HttpServletRequest request,
-		DataIntegrityViolationException e
+		DataIntegrityViolationException exception
 	) {
-		printErrorLog(request, e);
+		printErrorLog(request, exception);
 		return buildResponseEntity(ErrorCode.DATA_INTEGRITY_VIOLATION);
 	}
 
@@ -117,9 +121,9 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(HttpRequestMethodNotSupportedException.class)
 	public ResponseEntity<ApiResponse<Void>> handleHttpRequestMethodNotSupportedException(
 		HttpServletRequest request,
-		HttpRequestMethodNotSupportedException e
+		HttpRequestMethodNotSupportedException exception
 	) {
-		printWarnLog(request, e.getMessage());
+		printWarnLog(request, exception.getMessage());
 		return buildResponseEntity(ErrorCode.METHOD_NOT_ALLOWED);
 	}
 
@@ -127,9 +131,9 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(AccessDeniedException.class)
 	public ResponseEntity<ApiResponse<Void>> handleAccessDeniedException(
 		HttpServletRequest request,
-		AccessDeniedException e
+		AccessDeniedException exception
 	) {
-		printWarnLog(request, e.getMessage());
+		printWarnLog(request, exception.getMessage());
 		return buildResponseEntity(ErrorCode.ACCESS_DENIED);
 	}
 
@@ -137,9 +141,9 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(Exception.class)
 	public ResponseEntity<ApiResponse<Void>> handleException(
 		HttpServletRequest request,
-		Exception e
+		Exception exception
 	) {
-		printErrorLog(request, e);
+		printErrorLog(request, exception);
 		return buildResponseEntity(ErrorCode.INTERNAL_ERROR);
 	}
 
@@ -175,12 +179,12 @@ public class GlobalExceptionHandler {
 	}
 
 	// 예상 못 한 -> error
-	private void printErrorLog(HttpServletRequest request, Exception e) {
+	private void printErrorLog(HttpServletRequest request, Exception exception) {
 		log.error("[API - ERROR] {} {} - {}",
 			request.getMethod(),
 			request.getRequestURI(),
-			e.getMessage(),
-			e
+			exception.getMessage(),
+			exception
 		);
 	}
 }
