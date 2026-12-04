@@ -63,8 +63,7 @@ public enum ErrorCode {
 	),
 	ORDER_IN_PROGRESS(HttpStatus.CONFLICT, "ADMIN_005", "진행 중인 주문이 있는 회원입니다."),
 	DASHBOARD_PERIOD_INVALID(HttpStatus.BAD_REQUEST, "ADMIN_006",
-		"조회 기간이 올바르지 않습니다. (시작일은 종료일보다 늦을 수 없고, 최대 1년까지 조회할 수 있습니다)"),
-	;
+		"조회 기간이 올바르지 않습니다. (시작일은 종료일보다 늦을 수 없고, 최대 1년까지 조회할 수 있습니다)");
 
 	private final HttpStatus status;
 	private final String code;

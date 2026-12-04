@@ -42,12 +42,12 @@ class PortOneClientTest {
 		// given
 		String responseBody = """
 			{
-			  "id": "payment-test",
-			  "status": "PAID",
-			  "amount": { "total": 10000, "paid": 10000 },
-			  "method": { "type": "PaymentMethodCard" },
-			  "paidAt": "2026-12-03T01:00:00Z",
-			  "orderName": "테스트 주문"
+				"id": "payment-test",
+				"status": "PAID",
+				"amount": { "total": 10000, "paid": 10000 },
+				"method": { "type": "PaymentMethodCard" },
+				"paidAt": "2026-12-03T01:00:00Z",
+				"orderName": "테스트 주문"
 			}
 			""";
 		server.expect(requestTo(GET_URL))

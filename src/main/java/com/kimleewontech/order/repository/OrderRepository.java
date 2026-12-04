@@ -69,11 +69,11 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 	@Query("""
 		SELECT o FROM Order o
 		WHERE o.user.id = :userId
-		  AND o.createdAt >= :start AND o.createdAt < :end
-		  AND (:status IS NULL OR o.status = :status)
-		  AND (:keyword IS NULL OR EXISTS (
-		      SELECT 1 FROM OrderItem oi
-		      WHERE oi.order = o AND oi.productName LIKE CONCAT('%', :keyword, '%') ESCAPE '\\'))
+			AND o.createdAt >= :start AND o.createdAt < :end
+			AND (:status IS NULL OR o.status = :status)
+			AND (:keyword IS NULL OR EXISTS (
+			SELECT 1 FROM OrderItem oi
+			WHERE oi.order = o AND oi.productName LIKE CONCAT('%', :keyword, '%') ESCAPE '\\'))
 		""")
 	Page<Order> findOrderList(@Param("userId") Long userId,
 		@Param("keyword") String keyword,
@@ -138,17 +138,17 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 		SELECT o FROM Order o
 		JOIN FETCH o.user u
 		WHERE (:status IS NULL OR o.status = :status)
-		  AND (:keyword IS NULL
-		       OR o.orderNumber LIKE CONCAT('%', :keyword, '%') ESCAPE '\\'
-		       OR u.email LIKE CONCAT('%', :keyword, '%') ESCAPE '\\')
+			AND (:keyword IS NULL
+			OR o.orderNumber LIKE CONCAT('%', :keyword, '%') ESCAPE '\\'
+			OR u.email LIKE CONCAT('%', :keyword, '%') ESCAPE '\\')
 		""",
 		countQuery = """
 			SELECT COUNT(o) FROM Order o
 			JOIN o.user u
 			WHERE (:status IS NULL OR o.status = :status)
-			  AND (:keyword IS NULL
-			       OR o.orderNumber LIKE CONCAT('%', :keyword, '%') ESCAPE '\\'
-			       OR u.email LIKE CONCAT('%', :keyword, '%') ESCAPE '\\')
+				AND (:keyword IS NULL
+				OR o.orderNumber LIKE CONCAT('%', :keyword, '%') ESCAPE '\\'
+				OR u.email LIKE CONCAT('%', :keyword, '%') ESCAPE '\\')
 			""")
 	Page<Order> findAdminOrders(@Param("keyword") String keyword,
 		@Param("status") OrderStatus status,
@@ -177,7 +177,7 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 	// 매출 대시보드: 날짜별 결제 합계 (결제가 있는 날만, 날짜 순)
 	@Query("""
 		SELECT CAST(o.paidAt AS LocalDate) AS salesDate,
-		       SUM(o.totalAmount) AS totalAmount, COUNT(o) AS orderCount
+			SUM(o.totalAmount) AS totalAmount, COUNT(o) AS orderCount
 		FROM Order o
 		WHERE o.paidAt >= :start AND o.paidAt < :end
 		GROUP BY CAST(o.paidAt AS LocalDate)
@@ -188,7 +188,7 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 	// 매출 대시보드: 날짜별 환불 합계 (환불이 있는 날만, 날짜 순)
 	@Query("""
 		SELECT CAST(o.refundedAt AS LocalDate) AS salesDate,
-		       SUM(o.totalAmount) AS totalAmount, COUNT(o) AS orderCount
+			SUM(o.totalAmount) AS totalAmount, COUNT(o) AS orderCount
 		FROM Order o
 		WHERE o.refundedAt >= :start AND o.refundedAt < :end
 		GROUP BY CAST(o.refundedAt AS LocalDate)
@@ -204,7 +204,7 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
 		Long getTotalPaidAmount();
 	}
-	
+
 	// 기간 합계 쿼리의 결과 (기간 전체를 더한 값, 항상 1행)
 	interface SalesTotal {
 		Long getTotalAmount();
