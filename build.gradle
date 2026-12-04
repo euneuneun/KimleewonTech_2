@@ -1,5 +1,6 @@
 plugins {
     id 'java'
+    id 'checkstyle'
     id 'org.springframework.boot' version '4.2.0'
     id 'io.spring.dependency-management' version '1.1.7'
 }
@@ -51,6 +52,16 @@ dependencies {
     testCompileOnly 'org.projectlombok:lombok'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     testAnnotationProcessor 'org.projectlombok:lombok'
+}
+
+// Naver Java 코딩 컨벤션 (https://github.com/naver/hackday-conventions-java)
+// 위반이 하나라도 있으면 빌드 실패 (규칙 파일의 severity=error, maxWarnings=0)
+checkstyle {
+    toolVersion = '11.1.0' // 12.x부터 Java 21 필요
+    configFile = file('config/checkstyle/naver-checkstyle-rules.xml')
+    configProperties = ['suppressionFile': file('config/checkstyle/naver-checkstyle-suppressions.xml').absolutePath]
+    maxWarnings = 0
+    maxErrors = 0
 }
 
 tasks.named('test') {
